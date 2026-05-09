@@ -1,0 +1,55 @@
+# All tunable parameters for the synthetic generator and pipeline.
+# Logic code reads from this file via src/config.py — no values are hardcoded elsewhere.
+
+seed: 42
+
+date_range:
+  start: "2024-01-01"
+  days: 365  # 12 months of daily data
+
+skus:
+  count: 10           # assessment requires 10+
+  categories: 4       # SKUs distributed round-robin across categories
+  baseline_range: [20.0, 100.0]    # chain-wide mean daily units per SKU
+  trend_range: [-0.0005, 0.0010]   # daily linear trend coefficient
+  price_range: [5.0, 50.0]         # per-SKU unit price
+
+stores:
+  count: 3
+
+warehouses:
+  count: 2
+  # store_to_warehouse[i] = warehouse index assigned to store i.
+  # 3 stores -> 2 warehouses: warehouse 0 fulfills stores 0 and 1; warehouse 1 fulfills store 2.
+  store_to_warehouse: [0, 0, 1]
+
+categories:
+  promo_lift_range: [0.30, 0.60]   # per-category promo lift, drawn once
+
+# Day-of-week multiplier (Monday=0 ... Sunday=6), shared across SKUs.
+weekly_seasonality:
+  values: [0.85, 0.80, 0.85, 0.95, 1.10, 1.30, 1.15]
+
+promo:
+  daily_probability: 0.10
+  min_gap_days: 7
+  duration_range: [1, 3]
+  discount_options: [10, 15, 20, 25]
+
+carryover:
+  decay: 0.5  # locked; see README modeling section
+
+noise:
+  log_sigma: 0.10  # multiplicative log-normal noise; samples are mean-1 by construction
+
+inventory:
+  initial_stock_days: 30
+  reorder_point_days: 10
+  reorder_target_days: 25
+  lead_time_range: [3, 14]
+
+paths:
+  data_dir: "data"
+  outputs_dir: "outputs"
+  generator_params_file: "data/_generator_params.json"
+  duckdb_file: "data/warehouse.duckdb"
